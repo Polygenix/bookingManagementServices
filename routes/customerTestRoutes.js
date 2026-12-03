@@ -8,8 +8,8 @@ const { authenticate, authorize } = require("../middleware/auth");
 // Get All Active Tests
 router.get(
   "/",
-  authenticate,
-  authorize("customer"),
+  // authenticate,
+  // authorize("customer"),
   customerTestController.getAllActiveTests
 );
 

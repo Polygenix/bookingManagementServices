@@ -8,18 +8,18 @@ const swaggerSpec = {
   },
 
   servers: [
-    // {
-    //   url: "http://localhost:5002",
-    //   description: "Local Server",
-    // },
+    {
+      url: "http://localhost:5002",
+      description: "Local Server",
+    },
     // {
     //   url: "https://bookingmanagementservices.onrender.com",
     //   description: "Production Server",
     // },
-    {
-      url: "https://api.devankit.co.in",
-      description: "Production Server",
-    },
+    // {
+    //   url: "https://api.devankit.co.in",
+    //   description: "Production Server",
+    // },
   ],
   
 
@@ -982,7 +982,7 @@ const swaggerSpec = {
         operationId: "getCustomerTests",
         description: "Get all active tests for logged-in customer",
 
-        security: [{ BearerAuth: [] }],
+        // security: [{ BearerAuth: [] }],
 
         responses: {
           200: {
