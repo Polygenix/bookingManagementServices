@@ -1,5 +1,6 @@
 const jwt = require("jsonwebtoken");
 const User = require("../models/User");
+const Rider = require("../models/Rider");
 
 exports.authenticate = async (req, res, next) => {
   try {
@@ -16,8 +17,17 @@ exports.authenticate = async (req, res, next) => {
 
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
-    const user = await User.findById(decoded.userId)
-      .select("_id name email role");
+    let user;
+    if (decoded.userId) {
+      user = await User.findById(decoded.userId)
+        .select("_id name email role");
+    } else if (decoded.riderId) {
+      user = await Rider.findById(decoded.riderId)
+        .select("_id name email vehicleType");
+      if (user) {
+        user.role = "rider";
+      }
+    }
 
     if (!user) {
       return res.status(401).json({

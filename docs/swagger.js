@@ -8,24 +8,25 @@ const swaggerSpec = {
   },
 
   servers: [
-    // {
-    //   url: "http://localhost:5002",
-    //   description: "Local Server",
-    // },
+    {
+      url: "http://localhost:5002",
+      description: "Local Server",
+    },
     // {
     //   url: "https://bookingmanagementservices.onrender.com",
     //   description: "Production Server",
     // },
-    {
-      url: "https://api.devankit.co.in",
-      description: "Production Server",
-    },
+    // {
+    //   url: "https://api.devankit.co.in",
+    //   description: "Production Server",
+    // },
   ],
   
 
 
   tags: [
     { name: "Authentication" },
+    { name: "Rider Management" },
     { name: "Customer Booking" },
     { name: "Admin Booking" },
     { name: "Admin Test Management" },
@@ -64,6 +65,32 @@ const swaggerSpec = {
           email: { type: "string", example: "ankit@example.com" },
           password: { type: "string", example: "123456" },
         },
+      },
+
+      RiderRegistrationRequest: {
+        type: "object",
+        required: ["name", "email", "phone", "password", "vehicleType", "licenseNumber"],
+        properties: {
+          name: { type: "string", example: "John Rider" },
+          email: { type: "string", example: "rider@example.com" },
+          phone: { type: "string", example: "9876543210" },
+          password: { type: "string", example: "SecurePass123" },
+          vehicleType: {
+            type: "string",
+            enum: ["bike", "auto", "car"],
+            example: "bike"
+          },
+          licenseNumber: { type: "string", example: "DL-1234567" }
+        }
+      },
+
+      RiderLoginRequest: {
+        type: "object",
+        required: ["email", "password"],
+        properties: {
+          email: { type: "string", example: "rider@example.com" },
+          password: { type: "string", example: "SecurePass123" }
+        }
       },
 
       // UPDATED BOOKING REQUEST
@@ -306,6 +333,203 @@ const swaggerSpec = {
           200: { description: "OTP verified successfully" },
           400: { description: "Invalid or expired OTP" },
           429: { description: "OTP request or verification limit exceeded" },
+        },
+      },
+    },
+
+    // =========================================
+    // RIDER MANAGEMENT APIs
+    // =========================================
+
+    "/api/riders/login": {
+      post: {
+        tags: ["Rider Management"],
+        summary: "Rider Login",
+        description: "Public endpoint for riders to login",
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                $ref: "#/components/schemas/RiderLoginRequest",
+              },
+            },
+          },
+        },
+        responses: {
+          200: { description: "Rider login successful" },
+          401: { description: "Invalid credentials" },
+          400: { description: "Email and password are required" },
+        },
+      },
+    },
+
+    "/api/riders/create": {
+      post: {
+        tags: ["Rider Management"],
+        summary: "Create Rider (Admin Only)",
+        description: "Admin can register a new rider",
+        security: [{ BearerAuth: [] }],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                $ref: "#/components/schemas/RiderRegistrationRequest",
+              },
+            },
+          },
+        },
+        responses: {
+          201: { description: "Rider registered successfully by admin" },
+          400: { description: "Validation error" },
+          401: { description: "Unauthorized" },
+          403: { description: "Admin access required" },
+          409: { description: "Email or license number already registered" },
+        },
+      },
+    },
+
+    "/api/riders": {
+      get: {
+        tags: ["Rider Management"],
+        summary: "Get All Riders (Admin Only)",
+        description: "Admin can fetch all riders with optional filters",
+        security: [{ BearerAuth: [] }],
+        parameters: [
+          {
+            in: "query",
+            name: "status",
+            schema: {
+              type: "string",
+              enum: ["active", "inactive", "suspended"],
+            },
+            description: "Filter by rider status",
+          },
+          {
+            in: "query",
+            name: "isVerified",
+            schema: {
+              type: "string",
+              enum: ["true", "false"],
+            },
+            description: "Filter by verification status",
+          },
+        ],
+        responses: {
+          200: { description: "Riders fetched successfully" },
+          401: { description: "Unauthorized" },
+          403: { description: "Admin access required" },
+        },
+      },
+    },
+
+    "/api/riders/{id}": {
+      get: {
+        tags: ["Rider Management"],
+        summary: "Get Rider By ID (Admin Only)",
+        security: [{ BearerAuth: [] }],
+        parameters: [
+          {
+            in: "path",
+            name: "id",
+            required: true,
+            schema: { type: "string" },
+            description: "Rider ID",
+          },
+        ],
+        responses: {
+          200: { description: "Rider fetched successfully" },
+          401: { description: "Unauthorized" },
+          403: { description: "Admin access required" },
+          404: { description: "Rider not found" },
+        },
+      },
+      delete: {
+        tags: ["Rider Management"],
+        summary: "Delete Rider (Admin Only)",
+        security: [{ BearerAuth: [] }],
+        parameters: [
+          {
+            in: "path",
+            name: "id",
+            required: true,
+            schema: { type: "string" },
+            description: "Rider ID",
+          },
+        ],
+        responses: {
+          200: { description: "Rider deleted successfully" },
+          401: { description: "Unauthorized" },
+          403: { description: "Admin access required" },
+          404: { description: "Rider not found" },
+        },
+      },
+    },
+
+    "/api/riders/{id}/status": {
+      patch: {
+        tags: ["Rider Management"],
+        summary: "Update Rider Status (Admin Only)",
+        description: "Admin can update rider status to active, inactive, or suspended",
+        security: [{ BearerAuth: [] }],
+        parameters: [
+          {
+            in: "path",
+            name: "id",
+            required: true,
+            schema: { type: "string" },
+            description: "Rider ID",
+          },
+        ],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                required: ["status"],
+                properties: {
+                  status: {
+                    type: "string",
+                    enum: ["active", "inactive", "suspended"],
+                    example: "suspended",
+                  },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          200: { description: "Rider status updated successfully" },
+          400: { description: "Invalid status or rider ID" },
+          401: { description: "Unauthorized" },
+          403: { description: "Admin access required" },
+          404: { description: "Rider not found" },
+        },
+      },
+    },
+
+    "/api/riders/{id}/verify": {
+      patch: {
+        tags: ["Rider Management"],
+        summary: "Verify Rider (Admin Only)",
+        description: "Admin can mark a rider as verified",
+        security: [{ BearerAuth: [] }],
+        parameters: [
+          {
+            in: "path",
+            name: "id",
+            required: true,
+            schema: { type: "string" },
+            description: "Rider ID",
+          },
+        ],
+        responses: {
+          200: { description: "Rider verified successfully" },
+          401: { description: "Unauthorized" },
+          403: { description: "Admin access required" },
+          404: { description: "Rider not found" },
         },
       },
     },

@@ -5,6 +5,7 @@ const cors = require("cors");
 const connectDB = require("./config/db");
 
 const authRoutes = require("./routes/authRoutes");
+const riderRoutes = require("./routes/riderRoutes");
 const bookingRoutes = require("./routes/bookingRoutes");
 const adminRoutes = require("./routes/adminRoutes");
 
@@ -55,6 +56,10 @@ app.use("/api/contact-us", contactRoutes);
 
 // Auth APIs
 app.use("/api/auth", authRoutes);
+
+// Rider APIs
+app.use("/api/riders", riderRoutes);
+
 app.use("/api/admin/tests", testRoutes);
 app.use("/api/customer/tests", customerTestRoutes);
 // Swagger
