@@ -82,7 +82,7 @@ const riderLogin = async (data) => {
     throw new Error("Email and password are required");
   }
 
-  const rider = await riderRepository.findByEmail(email.trim().toLowerCase());
+  const rider = await riderRepository.findByEmail(email.trim().toLowerCase(), true);
 
   if (!rider) {
     const error = new Error("Invalid email or password");

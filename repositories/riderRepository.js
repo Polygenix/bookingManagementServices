@@ -6,8 +6,12 @@ const createRider = async (riderData) => {
   return await rider.save();
 };
 
-const findByEmail = async (email) => {
-  return await Rider.findOne({ email: email.toLowerCase() });
+const findByEmail = async (email, includePassword = false) => {
+  const query = Rider.findOne({ email: email.toLowerCase() });
+  if (includePassword) {
+    query.select("+password");
+  }
+  return await query;
 };
 
 const findById = async (id) => {
