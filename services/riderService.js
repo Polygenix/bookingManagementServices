@@ -170,12 +170,51 @@ const deleteRider = async (id) => {
   return rider;
 };
 
+const updateRiderProfile = async (id, data) => {
+  const { name, phone, vehicleType, licenseNumber } = data;
+
+  if (vehicleType && !["bike", "auto", "car"].includes(vehicleType)) {
+    throw new Error("Vehicle type must be either bike, auto, or car");
+  }
+
+  if (licenseNumber) {
+    const normalizedLicense = licenseNumber.trim();
+    const existingLicense = await riderRepository.findById(id);
+
+    if (existingLicense && existingLicense.licenseNumber !== normalizedLicense) {
+      const licenseExists = await riderRepository.licenseNumberExists(normalizedLicense);
+      if (licenseExists) {
+        const error = new Error("License number already registered");
+        error.statusCode = 409;
+        throw error;
+      }
+    }
+  }
+
+  const updateData = {};
+  if (name) updateData.name = name.trim();
+  if (phone) updateData.phone = phone.trim();
+  if (vehicleType) updateData.vehicleType = vehicleType;
+  if (licenseNumber) updateData.licenseNumber = licenseNumber.trim();
+
+  const rider = await riderRepository.updateRiderProfile(id, updateData);
+
+  if (!rider) {
+    const error = new Error("Rider not found");
+    error.statusCode = 404;
+    throw error;
+  }
+
+  return rider;
+};
+
 module.exports = {
   createRider,
   riderLogin,
   getRiderById,
   getAllRiders,
   updateRiderStatus,
+  updateRiderProfile,
   verifyRider,
   deleteRider
 };

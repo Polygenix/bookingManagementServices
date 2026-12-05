@@ -134,12 +134,30 @@ const deleteRider = async (req, res) => {
   }
 };
 
+const updateRiderProfile = async (req, res) => {
+  try {
+    const rider = await riderService.updateRiderProfile(req.params.id, req.body);
+
+    res.status(200).json({
+      success: true,
+      message: "Rider profile updated successfully",
+      data: rider
+    });
+  } catch (error) {
+    res.status(error.statusCode || 400).json({
+      success: false,
+      message: error.message
+    });
+  }
+};
+
 module.exports = {
   createRider,
   riderLogin,
   getRiderById,
   getAllRiders,
   updateRiderStatus,
+  updateRiderProfile,
   verifyRider,
   deleteRider
 };

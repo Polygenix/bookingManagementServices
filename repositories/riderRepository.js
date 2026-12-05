@@ -34,6 +34,23 @@ const deleteRider = async (id) => {
   return await Rider.findByIdAndDelete(id);
 };
 
+const updateRiderProfile = async (id, updateData) => {
+  const allowedFields = ["name", "phone", "vehicleType", "licenseNumber"];
+  const cleanData = {};
+
+  for (const field of allowedFields) {
+    if (updateData[field] !== undefined) {
+      cleanData[field] = updateData[field];
+    }
+  }
+
+  if (Object.keys(cleanData).length === 0) {
+    return await Rider.findById(id);
+  }
+
+  return await Rider.findByIdAndUpdate(id, cleanData, { new: true });
+};
+
 module.exports = {
   createRider,
   findByEmail,
@@ -42,5 +59,6 @@ module.exports = {
   licenseNumberExists,
   findAll,
   updateRider,
-  deleteRider
+  deleteRider,
+  updateRiderProfile
 };

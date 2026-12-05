@@ -32,6 +32,14 @@ router.get(
   riderController.getRiderById
 );
 
+// Admin only - update rider profile
+router.put(
+  "/:id",
+  authenticate,
+  authorize("admin"),
+  riderController.updateRiderProfile
+);
+
 // Admin only - update rider status
 router.patch(
   "/:id/status",

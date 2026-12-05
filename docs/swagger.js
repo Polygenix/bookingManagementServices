@@ -445,6 +445,49 @@ const swaggerSpec = {
           404: { description: "Rider not found" },
         },
       },
+      put: {
+        tags: ["Rider Management"],
+        summary: "Update Rider Profile (Admin Only)",
+        description: "Admin can update rider's name, phone, vehicle type, or license number",
+        security: [{ BearerAuth: [] }],
+        parameters: [
+          {
+            in: "path",
+            name: "id",
+            required: true,
+            schema: { type: "string" },
+            description: "Rider ID",
+          },
+        ],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                properties: {
+                  name: { type: "string", example: "John Rider Updated" },
+                  phone: { type: "string", example: "9876543211" },
+                  vehicleType: {
+                    type: "string",
+                    enum: ["bike", "auto", "car"],
+                    example: "auto",
+                  },
+                  licenseNumber: { type: "string", example: "DL-9876543" },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          200: { description: "Rider profile updated successfully" },
+          400: { description: "Invalid rider ID or update data" },
+          401: { description: "Unauthorized" },
+          403: { description: "Admin access required" },
+          404: { description: "Rider not found" },
+          409: { description: "License number already registered" },
+        },
+      },
       delete: {
         tags: ["Rider Management"],
         summary: "Delete Rider (Admin Only)",
